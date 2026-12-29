@@ -1,0 +1,41 @@
+name: Deploy Infra to Azure VM (Manual)
+
+# Manual-only deployment: never auto-deploys on push or AI JSON edits.
+on:
+  workflow_dispatch:
+    inputs:
+      compose_up:
+        description: "Run docker compose up -d after syncing infra/"
+        type: boolean
+        default: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Sync infra/ to Azure VM
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.AZURE_VM_HOST }}
+          username: ${{ secrets.AZURE_VM_USER }}
+          key: ${{ secrets.AZURE_VM_SSH_KEY }}
+          source: "infra/docker-compose.yml,infra/.env.example"
+          target: "~/whatsapp-billing-v1/"
+
+      - name: Restart Compose stack (if enabled)
+        if: ${{ inputs.compose_up }}
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.AZURE_VM_HOST }}
+          username: ${{ secrets.AZURE_VM_USER }}
+          key: ${{ secrets.AZURE_VM_SSH_KEY }}
+          script: |
+            cd ~/whatsapp-billing-v1/infra
+            if [ ! -f .env ]; then
+              echo "ERROR: ~/whatsapp-billing-v1/infra/.env does not exist on VM."
+              exit 1
+            fi
+            docker compose pull
+            docker compose up -d

@@ -1,0 +1,40 @@
+name: Validate & Secret Scan
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate n8n workflow JSON & check for pinData
+        run: |
+          python3 - <<'EOF'
+          import glob, json, sys
+          for path in glob.glob("workflows/*.json"):
+              with open(path) as f:
+                  data = json.load(f)
+              if "pinData" in data:
+                  print(f"ERROR: {path} contains pinData")
+                  sys.exit(1)
+              print(f"OK: {path} is valid JSON without pinData")
+          EOF
+
+      - name: Validate Docker Compose syntax
+        run: |
+          cp infra/.env.example infra/.env
+          docker compose -f infra/docker-compose.yml config --quiet
+          rm -f infra/.env
+
+      - name: Scan for leaked secrets
+        run: |
+          if grep -rnE "(sb_secret_[A-Za-z0-9_-]+|eyJhbGciOi[A-Za-z0-9_.-]+|MySecretToken123)" workflows/ infra/ docs/; then
+            echo "ERROR: Potential hardcoded secret found!"
+            exit 1
+          fi
+          echo "OK: No known secret patterns detected."

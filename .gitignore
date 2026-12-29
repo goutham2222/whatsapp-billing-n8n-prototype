@@ -1,0 +1,24 @@
+# Local governance & debug logs (stay untracked)
+.cursorrules
+DEBUG_LOG.md
+
+# Secrets & keys
+.env
+infra/.env
+*.pem
+*.key
+
+# Docker / service storage volumes
+n8n_storage/
+postgres_storage/
+evolution_storage/
+ollama_storage/
+qdrant_storage/
+redis_storage/
+infra/n8n/demo-data/
+infra/shared/
+
+# OS / editor noise
+.DS_Store
+.vscode/
+.idea/
