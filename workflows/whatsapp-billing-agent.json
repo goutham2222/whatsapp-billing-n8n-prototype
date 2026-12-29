@@ -1,0 +1,1871 @@
+{
+  "name": "WhatsApp Billing Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://whatsapp.example.com/instance/create",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"instanceName\": \"Billing_Bot\",\n  \"token\": \"<EVOLUTION_INSTANCE_TOKEN>\",\n  \"integration\": \"WHATSAPP-BAILEYS\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -656,
+        -464
+      ],
+      "id": "03ac0c61-afaf-4c6e-b12c-f184ef258dc6",
+      "name": "Create Instance",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REDACTED_EVOLUTION_CREDENTIAL_ID",
+          "name": "Evolution API Key"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "url": "https://whatsapp.example.com/instance/connect/Billing_Bot",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "number",
+              "value": "<MERCHANT_WHATSAPP_NUMBER>"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -416,
+        -464
+      ],
+      "id": "c1f34dd5-3e40-4a00-8b3c-4e155a48ac22",
+      "name": "Fetch Instance",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REDACTED_EVOLUTION_CREDENTIAL_ID",
+          "name": "Evolution API Key"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "method": "DELETE",
+        "url": "https://whatsapp.example.com/instance/delete/Billing_Bot",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -128,
+        -464
+      ],
+      "id": "52e1e843-f715-4ab8-8339-27664af49f07",
+      "name": "Delete Instance",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REDACTED_EVOLUTION_CREDENTIAL_ID",
+          "name": "Evolution API Key"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "whatsapp-billing-ingestion",
+        "responseMode": "lastNode",
+        "options": {
+          "responseCode": {
+            "values": {}
+          }
+        }
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -656,
+        64
+      ],
+      "id": "f968db5a-095f-4b0c-a0fc-68c962489598",
+      "name": "Webhook",
+      "webhookId": "00000000-0000-0000-0000-000000000001"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://whatsapp.example.com/webhook/set/Billing_Bot",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"webhook\": {\n    \"enabled\": true,\n    \"url\": \"https://n8n.example.com/webhook-test/whatsapp-billing-ingestion\",\n    \"webhook_by_events\": false,\n    \"events\": [\n      \"MESSAGES_UPSERT\"\n    ]\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -656,
+        -160
+      ],
+      "id": "86366705-46f1-474f-97a6-4b37c79c8654",
+      "name": "Webhook to Evolution Connection",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REDACTED_EVOLUTION_CREDENTIAL_ID",
+          "name": "Evolution API Key"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.body.data.messageType }}",
+                    "rightValue": "conversation",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "f375c926-3e19-4ec4-af48-d10bbc6b99aa"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Text Message"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "235e6f41-298e-45f0-a0fd-29b9ff7e9105",
+                    "leftValue": "={{ $json.body.data.messageType }}",
+                    "rightValue": "imageMessage",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Images"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "bf64d76c-01f5-47f7-abe9-46dd2f8ae320",
+                    "leftValue": "={{ $json.body.data.messageType }}",
+                    "rightValue": "audioMessage",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Audio"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        -304,
+        64
+      ],
+      "id": "a745a5fe-67e4-455d-aa44-f915d7e8bc19",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.body.server_url }}/chat/getBase64FromMediaMessage/{{ $json.body.instance }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"message\": {{ JSON.stringify($json.body.data) }},\n  \"convertToMp4\": false\n}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        32,
+        352
+      ],
+      "id": "d40a5c11-474f-4345-86f7-bcb600e769c6",
+      "name": "Download WhatsApp Image",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REDACTED_EVOLUTION_CREDENTIAL_ID",
+          "name": "Evolution API Key"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "toBinary",
+        "sourceProperty": "base64",
+        "options": {
+          "fileName": "bill_photo.jpg",
+          "mimeType": "image/jpeg"
+        }
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        208,
+        352
+      ],
+      "id": "6e5a18fd-0661-4b68-ba85-82e041c84d68",
+      "name": "Convert to File"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://<SUPABASE_PROJECT_REF>.supabase.co/storage/v1/object/bills/{{ $now.format('yyyy-MM') }}/{{ $now.format('dd_HH-mm') }}_{{ $node[\"Webhook\"].json.body.data.key.id.slice(-6) }}.jpg",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "<SUPABASE_SERVICE_ROLE_KEY>"
+            },
+            {
+              "name": "Content-Type",
+              "value": "image/jpeg"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "binaryData",
+        "inputDataFieldName": "data",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        368,
+        512
+      ],
+      "id": "b5410ac7-8a99-49a4-988e-d3b8b5e00b23",
+      "name": "Upload to Supabase Storage",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REDACTED_SUPABASE_STORAGE_CREDENTIAL_ID",
+          "name": "Supabase Storage Auth"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "operation": "analyze",
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-flash",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-flash"
+        },
+        "text": "Persona: You are a high-precision OCR and Data Extraction Specialist for Indian SMBs.\n\nContext: You are processing a photo of a handwritten or printed bill from a merchant. The bill will often be informal and may contain a mix of English, Hindi, and Telugu (తెలుగు).\n\nINSTRUCTIONS:\n\nMultilingual OCR: Accurately read Telugu script (తెలుగు), Hindi (हिंदी), and English.\n\nCustomer Identification: >    - Hunt for a 10-digit phone number. If found, extract it as customer_phone.\n\nExtract any mentioned name as customer_name.\n\nItem Extraction: List every item name, quantity (kg/ltr/units), and price in a structured array.\n\nDebt Detection: If you see terms like \"Baki\", \"Udhaar\", \"Appu\" (Telugu), or \"Baaki\" (Hindi), set payment_status to \"pending\".\n\nCalculations: Sum the items to find the grand_total if it is not explicitly written or is calculated incorrectly on the bill.\n\nOutput: Return ONLY a valid JSON object:\n{\n\"customer_phone\": \"string or null\",\n\"customer_name\": \"string or null\",\n\"items\": [{\"item\": \"string\", \"qty\": \"string\", \"price\": number}],\n\"grand_total\": number,\n\"payment_status\": \"paid\" | \"pending\",\n\"primary_language\": \"English/Hindi/Telugu\"\n}",
+        "inputType": "binary",
+        "options": {
+          "maxOutputTokens": 2048
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        480,
+        352
+      ],
+      "id": "2844a6dd-43ec-4407-ba3d-6c536a211da8",
+      "name": "Analyze an image",
+      "retryOnFail": true,
+      "waitBetweenTries": 5000,
+      "credentials": {
+        "googlePalmApi": {
+          "id": "REDACTED_GEMINI_CREDENTIAL_ID_1",
+          "name": "Whatsapp Billing API Key"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "dc1bee42-3384-4eb5-b2a2-65875dbcb03d",
+              "leftValue": "={{ $json.id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1760,
+        128
+      ],
+      "id": "944f685a-9090-4468-8feb-fe8248d6287e",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "jsCode": "// We get the data from the Webhook\nconst webhookData = $node[\"Webhook\"].json;\nconst rawJid = webhookData.body.data.key.remoteJid;\n\n// 1. Split at '@' to get '91XXXXXXXXXX'\n// 2. Use .slice(2) to remove the first two characters ('91')\nconst cleanPhone = rawJid.split('@')[0].slice(2);\n\n// This is the \"Merge\" part: we return the original data PLUS the new merchant_phone\nreturn {\n  ...webhookData,\n  merchant_phone: cleanPhone\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -480,
+        240
+      ],
+      "id": "3dbef0f7-2f78-4915-aad0-66fceb3fd37d",
+      "name": "Identify Merchant"
+    },
+    {
+      "parameters": {
+        "tableId": "pending_actions",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "whatsapp_message_id",
+              "fieldValue": "={{ $node[\"Webhook\"].json.body.data.key.id }}"
+            },
+            {
+              "fieldId": "bill_data",
+              "fieldValue": "={{\n  JSON.stringify(\n    ($('Parse Gemini JSON (Manual)').isExecuted ? $('Parse Gemini JSON (Manual)').item.json : null) ||\n    ($('Parse Gemini JSON (Image)').isExecuted ? $('Parse Gemini JSON (Image)').item.json : null) ||\n    ($('Parse Gemini JSON (Audio)').isExecuted ? $('Parse Gemini JSON (Audio)').item.json : null) ||\n    {}\n  )\n}}"
+            },
+            {
+              "fieldId": "owner_phone",
+              "fieldValue": "={{ $node[\"Identify Merchant\"].json.merchant_phone }}"
+            },
+            {
+              "fieldId": "status",
+              "fieldValue": "awaiting_customer_name"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        1968,
+        352
+      ],
+      "id": "5f0e982f-aa7c-49c5-9462-7d43d30f9da5",
+      "name": "Park New Customer Bill",
+      "credentials": {
+        "supabaseApi": {
+          "id": "REDACTED_SUPABASE_CREDENTIAL_ID",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "tableId": "pending_actions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "owner_phone",
+              "keyValue": "={{ $node[\"Identify Merchant\"].json.merchant_phone }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -112
+      ],
+      "id": "4941e786-3c29-447c-83fc-67ae4aa824b3",
+      "name": "Check for Pending Action",
+      "alwaysOutputData": true,
+      "credentials": {
+        "supabaseApi": {
+          "id": "REDACTED_SUPABASE_CREDENTIAL_ID",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "83c8a873-d31a-417d-9493-6e57968806ae",
+              "leftValue": "={{ $json.name }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        640,
+        -448
+      ],
+      "id": "040c8e5b-4c0c-4ab1-afd9-95abfd42580e",
+      "name": "If1"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $node[\"Webhook\"].json.body.server_url }}/message/sendText/{{ $node[\"Webhook\"].json.body.instance }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"number\": \"91{{ $node['Identify Merchant'].json.merchant_phone }}\",\n  \"text\": \"⚠️ *New Customer Alert*\\n\\nI processed the bill for ₹{{ ($('Parse Gemini JSON (Manual)').isExecuted ? $('Parse Gemini JSON (Manual)').item.json.grand_total : ($('Parse Gemini JSON (Image)').isExecuted ? $('Parse Gemini JSON (Image)').item.json.grand_total : $('Parse Gemini JSON (Audio)').isExecuted ? $('Parse Gemini JSON (Audio)').item.json.grand_total : 0)) }}, but I couldn't find a match for '{{ ($('Parse Gemini JSON (Manual)').isExecuted ? $('Parse Gemini JSON (Manual)').item.json.customer_name : ($('Parse Gemini JSON (Image)').isExecuted ? $('Parse Gemini JSON (Image)').item.json.customer_name : $('Parse Gemini JSON (Audio)').item.json.customer_name)) }}'.\\n\\nTo save this, reply with the *Customer's Name and Phone Number* (e.g., 'Goutham 9848012345').\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        2176,
+        352
+      ],
+      "id": "cafda60f-2b81-4a26-b708-ffa30e913fb5",
+      "name": "Request Customer Name",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REDACTED_EVOLUTION_CREDENTIAL_ID",
+          "name": "Evolution API Key"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "tableId": "customers",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "name",
+              "fieldValue": "={{ $node[\"Parse Merchant Reply\"].json.name }}"
+            },
+            {
+              "fieldId": "phone",
+              "fieldValue": "={{ $node[\"Parse Merchant Reply\"].json.phone }}"
+            },
+            {
+              "fieldId": "preferred_language",
+              "fieldValue": "={{ JSON.parse($node[\"Check for Pending Action\"].json.bill_data).primary_language || \"English\" }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        880,
+        -464
+      ],
+      "id": "e7e9000f-885c-4e68-81be-9fd06f3a0531",
+      "name": "Create New Customer",
+      "credentials": {
+        "supabaseApi": {
+          "id": "REDACTED_SUPABASE_CREDENTIAL_ID",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "tableId": "bills",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "customer_id",
+              "fieldValue": "={{ $node[\"Create New Customer\"].json.id }}"
+            },
+            {
+              "fieldId": "total_amount",
+              "fieldValue": "={{ JSON.parse($node[\"Check for Pending Action\"].json.bill_data).grand_total }}"
+            },
+            {
+              "fieldId": "items",
+              "fieldValue": "={{ \n  JSON.stringify(\n    Array.isArray(JSON.parse($node[\"Check for Pending Action\"].json.bill_data).items) \n    ? JSON.parse($node[\"Check for Pending Action\"].json.bill_data).items \n    : [JSON.parse($node[\"Check for Pending Action\"].json.bill_data).items]\n  ) \n}}"
+            },
+            {
+              "fieldId": "payment_status",
+              "fieldValue": "={{ $node[\"Check for Pending Action\"].json.bill_data.payment_status }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        1088,
+        -464
+      ],
+      "id": "2e4ef12f-2d8a-49f8-8f7c-5aa437dbf357",
+      "name": "Finalize Bill Record",
+      "credentials": {
+        "supabaseApi": {
+          "id": "REDACTED_SUPABASE_CREDENTIAL_ID",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "delete",
+        "tableId": "pending_actions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "whatsapp_message_id",
+              "condition": "eq",
+              "keyValue": "={{ $node[\"Check for Pending Action\"].json.whatsapp_message_id }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        2848,
+        -320
+      ],
+      "id": "224b5954-e403-48d9-a03c-ae89ec403abf",
+      "name": "Clear Waiting Room",
+      "credentials": {
+        "supabaseApi": {
+          "id": "REDACTED_SUPABASE_CREDENTIAL_ID",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "tableId": "pending_actions",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "whatsapp_message_id",
+              "fieldValue": "={{ $node[\"Webhook\"].json.body.data.key.id }}"
+            },
+            {
+              "fieldId": "bill_data",
+              "fieldValue": "={{ \n  JSON.stringify({\n    ... (\n      ($('Parse Gemini JSON (Manual)').isExecuted ? $('Parse Gemini JSON (Manual)').item.json : null) || \n      ($('Parse Gemini JSON (Image)').isExecuted ? $('Parse Gemini JSON (Image)').item.json : null) || \n      ($('Parse Gemini JSON (Audio)').isExecuted ? $('Parse Gemini JSON (Audio)').item.json : null) || \n      {}\n    ),\n    \"customer_id\": $('If').item.json.id,\n    \"customer_name\": $('If').item.json.name\n  }) \n}}"
+            },
+            {
+              "fieldId": "owner_phone",
+              "fieldValue": "={{ $node[\"Identify Merchant\"].json.merchant_phone }}"
+            },
+            {
+              "fieldId": "status",
+              "fieldValue": "awaiting_bill_confirmation"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        2224,
+        112
+      ],
+      "id": "93f26119-f42e-4cab-a7e9-5feb755fa967",
+      "name": "Park Existing Customer Bill",
+      "credentials": {
+        "supabaseApi": {
+          "id": "REDACTED_SUPABASE_CREDENTIAL_ID",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $node[\"Webhook\"].json.body.server_url }}/message/sendText/{{ $node[\"Webhook\"].json.body.instance }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"number\": \"91{{ $node['Identify Merchant'].json.merchant_phone }}\",\n  \"text\": \"📄 *Bill Processed*\\n\\n*Customer:* {{ $node['If'].json.name }}\\n*Amount:* ₹{{ ($('Parse Gemini JSON (Manual)').isExecuted ? $('Parse Gemini JSON (Manual)').item.json.grand_total : ($('Parse Gemini JSON (Image)').isExecuted ? $('Parse Gemini JSON (Image)').item.json.grand_total : $('Parse Gemini JSON (Audio)').item.json.grand_total)) }}\\n\\nShould I save this to your ledger?\\nReply with *Y* to confirm or *N* to cancel.\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        2416,
+        112
+      ],
+      "id": "543e0dc3-31bc-4d37-af3b-7b9d19f7463f",
+      "name": "HTTP Request",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REDACTED_EVOLUTION_CREDENTIAL_ID",
+          "name": "Evolution API Key"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.status }}",
+                    "rightValue": "awaiting_customer_name",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "50ae1f66-3789-42f6-9f46-0aa2b51c3f05"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "New Customer Flow"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "771fb7a2-7694-40bd-b6bf-35946c5652b9",
+                    "leftValue": "={{ $json.status }}",
+                    "rightValue": "awaiting_bill_confirmation",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Y/N Confirmation Flow"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        208,
+        -128
+      ],
+      "id": "d69eb086-b30b-4c56-9e11-dc6433f45b47",
+      "name": "Decision Switch"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "cd6faf85-581a-43b5-aeb3-f27b13ee73f1",
+                    "leftValue": "={{ $node[\"Switch\"].json.body.data.message.conversation.toLowerCase().trim() }}",
+                    "rightValue": "^(y|yes)$",
+                    "operator": {
+                      "type": "string",
+                      "operation": "regex"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Yes - Confirm"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "c0663fc9-fcd9-4afa-b2a8-907b7a842cdf",
+                    "leftValue": "={{ $node[\"Switch\"].json.body.data.message.conversation.toLowerCase() }}",
+                    "rightValue": "=^(n|no)$",
+                    "operator": {
+                      "type": "string",
+                      "operation": "regex"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "No - Cancel"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        640,
+        -112
+      ],
+      "id": "27d55ea7-fa38-4bda-be12-40fd11eb3a32",
+      "name": "Parse Y/N Response"
+    },
+    {
+      "parameters": {
+        "tableId": "bills",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "customer_id",
+              "fieldValue": "={{ JSON.parse($node[\"Check for Pending Action\"].json.bill_data).customer_id }}"
+            },
+            {
+              "fieldId": "total_amount",
+              "fieldValue": "={{ JSON.parse($node[\"Check for Pending Action\"].json.bill_data).grand_total }}"
+            },
+            {
+              "fieldId": "items",
+              "fieldValue": "={{ \n  JSON.stringify(\n    Array.isArray(JSON.parse($node[\"Check for Pending Action\"].json.bill_data).items) \n    ? JSON.parse($node[\"Check for Pending Action\"].json.bill_data).items \n    : [JSON.parse($node[\"Check for Pending Action\"].json.bill_data).items]\n  ) \n}}"
+            },
+            {
+              "fieldId": "payment_status",
+              "fieldValue": "={{ JSON.parse($node[\"Check for Pending Action\"].json.bill_data).payment_status }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        960,
+        -240
+      ],
+      "id": "df41e77e-68d9-4b05-8feb-818fb5596ae0",
+      "name": "Finalize Existing Customer Bill",
+      "credentials": {
+        "supabaseApi": {
+          "id": "REDACTED_SUPABASE_CREDENTIAL_ID",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "={{ $node[\"Webhook\"].json.body.server_url }}/message/sendText/{{ $node[\"Webhook\"].json.body.instance }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"number\": \"91{{ $node['Identify Merchant'].json.merchant_phone }}\",\n  \"text\": \"❌ *Transaction Cancelled*\\n\\nThe bill for {{ $node[\"Check for Pending Action\"].json.bill_data.customer_name }} was not saved, and the temporary record has been deleted.\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        2480,
+        -96
+      ],
+      "id": "1c41fe69-6be5-4a49-a397-f82e0ebd3aff",
+      "name": "WhatsApp Cancel Confirmation",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REDACTED_EVOLUTION_CREDENTIAL_ID",
+          "name": "Evolution API Key"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "delete",
+        "tableId": "pending_actions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "whatsapp_message_id",
+              "condition": "eq",
+              "keyValue": "={{ $node[\"Webhook\"].json.body.data.key.id }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        2000,
+        112
+      ],
+      "id": "5f8db6ea-2d4c-478b-88d3-94fd299e2661",
+      "name": "Clean Previous Pending Action",
+      "alwaysOutputData": true,
+      "credentials": {
+        "supabaseApi": {
+          "id": "REDACTED_SUPABASE_CREDENTIAL_ID",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-flash",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-flash"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "={{ $node[\"Switch\"].json.body.data.message.conversation || $node[\"Switch\"].json.body.data.message.extendedTextMessage?.text }}"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {
+          "systemMessage": "Persona: You are an expert Billing Clerk specialized in parsing informal business communications for Indian Small and Medium Businesses (SMBs).  Context: You are receiving a WhatsApp message from a merchant that describes a transaction. This text may be in English, Hindi, Telugu (తెలుగు), or a Romanized version of these languages (e.g., writing \"appu\" for debt).  INSTRUCTIONS:  Linguistic Parsing: Interpret informal shorthand. For example, \"5kg sugar 200\" means Item: Sugar, Qty: 5kg, Price: 200.  Customer Identification: >    - Extract a 10-digit phone number if present.  Extract the most likely customer name (e.g., \"Sold to Rajesh\" or \"Goutham bill\").  Itemized Extraction: List every item, its quantity, and its price in an array.  Debt Logic: Set payment_status to \"pending\" if the text contains keywords like \"Baki\", \"Udhaar\", \"Appu\" (Telugu), \"Baaki\" (Hindi), \"later\", or \"tomorrow\". Otherwise, default to \"paid\".  Calculations: If the merchant did not provide a total, calculate the grand_total yourself based on the items.  Output: Return ONLY a valid JSON object: { \"customer_phone\": \"string or null\", \"customer_name\": \"string or null\", \"items\": [{\"item\": \"string\", \"qty\": \"string\", \"price\": number}], \"grand_total\": number, \"payment_status\": \"paid\" | \"pending\", \"primary_language\": \"English/Hindi/Telugu/Romanized\" }"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        432,
+        96
+      ],
+      "id": "97c4fef4-e83f-4f0a-ab86-f1aad8d61ad3",
+      "name": "Analyze Manual Bill Text",
+      "retryOnFail": true,
+      "waitBetweenTries": 5000,
+      "credentials": {
+        "googlePalmApi": {
+          "id": "REDACTED_GEMINI_CREDENTIAL_ID_2",
+          "name": "Whatsapp Billing Gemini API Key"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// 1. Safely access the text from the Analyze an image node\nconst rawText = $node[\"Analyze an image\"].json.content?.parts?.[0]?.text || \"\";\n\n// 2. Looks for a JSON Object {} OR a JSON Array []\nconst jsonMatch = rawText.match(/\\{[\\s\\S]*\\}|\\[[\\s\\S]*\\]/);\n\nif (jsonMatch) {\n  try {\n    const parsedData = JSON.parse(jsonMatch[0]);\n    // 3. Always return an object, even if Gemini sent a 1-item array\n    return Array.isArray(parsedData) ? parsedData[0] : parsedData;\n  } catch (e) {\n    throw new Error(\"Invalid JSON format in Image analysis: \" + e.message);\n  }\n}\n\nthrow new Error(\"No JSON found in Image output. This can happen if the token limit is reached.\");"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        352
+      ],
+      "id": "57a53230-75d8-4229-93b6-cad9649cf7c3",
+      "name": "Parse Gemini JSON (Image)"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "tableId": "customers",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "phone",
+              "keyValue": "={{ $json.customer_phone }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        1136,
+        352
+      ],
+      "id": "c8c620cd-e818-49b3-aad7-f0dab3c1eb76",
+      "name": "Search by phone",
+      "alwaysOutputData": true,
+      "credentials": {
+        "supabaseApi": {
+          "id": "REDACTED_SUPABASE_CREDENTIAL_ID",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "5abc4a5e-a2e2-4c0c-8756-cb18246d5a77",
+              "leftValue": "={{ $json.id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1328,
+        352
+      ],
+      "id": "a58d2aec-faf8-45cf-aa18-1e7faf0b3450",
+      "name": "Phone Match?"
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "tableId": "customers",
+        "limit": 1,
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "name",
+              "condition": "ilike",
+              "keyValue": "={{ \n  (\n    ($('Parse Gemini JSON (Manual)').isExecuted ? $('Parse Gemini JSON (Manual)').item.json.customer_name : null) || \n    ($('Parse Gemini JSON (Image)').isExecuted ? $('Parse Gemini JSON (Image)').item.json.customer_name : null) || \n    ($('Parse Gemini JSON (Audio)').isExecuted ? $('Parse Gemini JSON (Audio)').item.json.customer_name : null) || \n    \"\"\n  ).trim()\n}}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        1552,
+        352
+      ],
+      "id": "d16e0cc6-e599-46d1-9782-11020c91395e",
+      "name": "Search by Name",
+      "alwaysOutputData": true,
+      "credentials": {
+        "supabaseApi": {
+          "id": "REDACTED_SUPABASE_CREDENTIAL_ID",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// 1. Safely access the text from the Analyze Manual Bill Text node\nconst rawText = $node[\"Analyze Manual Bill Text\"].json.content?.parts?.[0]?.text || \"\";\n\n// 2. Looks for a JSON Object {} OR a JSON Array []\nconst jsonMatch = rawText.match(/\\{[\\s\\S]*\\}|\\[[\\s\\S]*\\]/);\n\nif (jsonMatch) {\n  try {\n    const parsedData = JSON.parse(jsonMatch[0]);\n    // 3. Always return an object\n    return Array.isArray(parsedData) ? parsedData[0] : parsedData;\n  } catch (e) {\n    throw new Error(\"Invalid JSON format in Manual text analysis: \" + e.message);\n  }\n}\n\nthrow new Error(\"No JSON found in Manual text output.\");"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        864,
+        96
+      ],
+      "id": "0be3f227-5043-4323-96ad-2d8487d9f198",
+      "name": "Parse Gemini JSON (Manual)"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $node[\"Webhook\"].json.body.server_url }}/chat/getBase64FromMediaMessage/{{ $node[\"Webhook\"].json.body.instance }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"message\": {{ JSON.stringify($json.body.data) }},\n  \"convertToMp4\": false\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        48,
+        720
+      ],
+      "id": "d7086706-9dd3-4562-8112-66c610bbcb77",
+      "name": "Download WhatsApp Audio",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REDACTED_EVOLUTION_CREDENTIAL_ID",
+          "name": "Evolution API Key"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "toBinary",
+        "sourceProperty": "base64",
+        "options": {
+          "fileName": "bill_audio.mp3",
+          "mimeType": "audio/mpeg"
+        }
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        272,
+        720
+      ],
+      "id": "95dfb148-8c10-4bcb-805d-11c07f41ec7c",
+      "name": "Convert to Audio File"
+    },
+    {
+      "parameters": {
+        "resource": "audio",
+        "operation": "analyze",
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-pro",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-pro"
+        },
+        "text": "Persona: You are a high-fidelity Audio Intelligence Agent specialized in transcribing and structuring transactional voice notes.\n\nContext: You are listening to a merchant recording a bill on the go. The audio will likely be a mix of English, Hindi, and Telugu.\n\nINSTRUCTIONS:\n\nSpeech Processing: Filter out background noise and focus on keywords related to items, numbers, and currency (Rupees/₹).\n\nMultilingual Support: Accurately identify item names and customer names spoken in Telugu or Hindi.\n\nData Points:\n\nCustomer: Listen for a name and a spoken 10-digit phone number.\n\nItems: Listen for the pattern [Item Name] -> [Quantity] -> [Price].\n\nFinancials: Capture the total amount mentioned. If the speaker says \"note it down as debt\" or \"isne paise nahi diye\", set payment_status to \"pending\".\n\nValidation: If a phone number is partially heard or unclear, return null for that field rather than guessing.\n\nOutput: Return ONLY a valid JSON object:\n{\n\"customer_phone\": \"string or null\",\n\"customer_name\": \"string or null\",\n\"items\": [{\"item\": \"string\", \"qty\": \"string\", \"price\": number}],\n\"grand_total\": number,\n\"payment_status\": \"paid\" | \"pending\",\n\"primary_language\": \"English/Hindi/Telugu\"\n}\n\nOutput ONLY the raw JSON. Do not include markdown backticks (```json), do not include any explanatory text, and ensure every property value is followed by a comma except for the last one. VALIDATE THE JSON BEFORE RESPONDING.",
+        "inputType": "binary",
+        "options": {
+          "maxOutputTokens": 2048
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        480,
+        720
+      ],
+      "id": "389071ff-0f08-4c4c-92de-2c2bac55b908",
+      "name": "Analyze audio",
+      "retryOnFail": true,
+      "waitBetweenTries": 5000,
+      "credentials": {
+        "googlePalmApi": {
+          "id": "REDACTED_GEMINI_CREDENTIAL_ID_2",
+          "name": "Whatsapp Billing Gemini API Key"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// 1. Access the text from the Analyze Audio node\nconst rawText = $node[\"Analyze audio\"].json.content?.parts?.[0]?.text || \"\";\n\n// 2. Improved Regex: Looks for a JSON Object {} OR a JSON Array []\nconst jsonMatch = rawText.match(/\\{[\\s\\S]*\\}|\\[[\\s\\S]*\\]/);\n\nif (jsonMatch) {\n  try {\n    const cleanedJson = jsonMatch[0];\n    const parsedData = JSON.parse(cleanedJson);\n\n    // 3. Consistency Check: Always return an object, even if Gemini sent an array\n    return Array.isArray(parsedData) ? parsedData[0] : parsedData;\n    \n  } catch (e) {\n    throw new Error(\"Found JSON-like text, but it is incomplete or invalid: \" + e.message);\n  }\n}\n\n// 4. Fallback if the model completely failed to produce JSON\nthrow new Error(`No JSON found. This usually happens if the Max Tokens limit is reached. Raw: ${rawText.substring(0, 50)}...`);"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        720
+      ],
+      "id": "46ad024b-e461-4df3-b0a6-405d27fd936c",
+      "name": "Parse Gemini JSON (Audio)"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Get the merchant's text reply\nconst text = $('Switch').item.json.body.data.message.conversation.trim();\n\n// Use regex to find a 10-digit number anywhere in the string\nconst phoneMatch = text.match(/\\d{10}/);\nconst phone = phoneMatch ? phoneMatch[0] : null;\n\n// The name is everything else in the string, minus the phone number\nconst name = phone ? text.replace(phone, \"\").trim() : text;\n\nreturn { name, phone };"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        464,
+        -448
+      ],
+      "id": "0db1e884-6af0-4ceb-8a41-fbd065f81b0c",
+      "name": "Parse Merchant Reply"
+    },
+    {
+      "parameters": {
+        "jsCode": "// This node receives the record just created in Supabase\nconst bill = $json; \n\n// We pull the customer name from the earlier logic branches\n// This uses n8n's ability to reference previous nodes in the path\nconst customerName = ($('If').isExecuted ? $('If').item.json.name : \n                     ($('Check for Pending Action').isExecuted ? JSON.parse($('Check for Pending Action').item.json.bill_data).customer_name : \"Customer\"));\n\nconst items = JSON.parse(bill.items);\nconst itemsHtml = items.map(item => `\n  <tr>\n    <td style=\"padding: 10px; border-bottom: 1px solid #eee;\">${item.item}</td>\n    <td style=\"padding: 10px; border-bottom: 1px solid #eee; text-align: center;\">${item.qty}</td>\n    <td style=\"padding: 10px; border-bottom: 1px solid #eee; text-align: right;\">₹${item.price}</td>\n  </tr>\n`).join('');\n\nconst htmlTemplate = `\n<!DOCTYPE html>\n<html>\n<head>\n    <meta charset=\"UTF-8\">\n    <style>\n        .invoice-card { font-family: sans-serif; border: 1px solid #ddd; border-radius: 8px; padding: 20px; max-width: 350px; }\n        .header { border-bottom: 2px solid #25D366; padding-bottom: 10px; margin-bottom: 15px; }\n        .total-row { font-weight: bold; color: #128C7E; font-size: 1.2em; text-align: right; margin-top: 15px; }\n    </style>\n</head>\n<body>\n    <div class=\"invoice-card\">\n        <div class=\"header\">\n            <h2 style=\"margin:0;\">Invoice</h2>\n            <small>Bill No: #${bill.bill_no}</small>\n        </div>\n        <p><strong>Customer:</strong> ${customerName}</p>\n        <table style=\"width:100%; border-collapse: collapse;\">\n            <tr style=\"background:#f9f9f9;\">\n                <th style=\"text-align:left; padding:5px;\">Item</th>\n                <th>Qty</th>\n                <th style=\"text-align:right;\">Price</th>\n            </tr>\n            ${itemsHtml}\n        </table>\n        <div class=\"total-row\">Total: ₹${bill.total_amount}</div>\n    </div>\n</body>\n</html>`;\n\n// Generates a short, random 6-character string (e.g., 'a1b2c3')\nconst randomId = Math.random().toString(36).substring(2, 12);\nreturn {\n  html: htmlTemplate,\n  internalFileName: `Invoice_${bill.bill_no}.pdf`, // For your bucket\n  displayFileName: `Invoice_${randomId}.pdf`,     // For the customer\n  merchant_phone: $('Identify Merchant').item.json.merchant_phone\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1312,
+        -320
+      ],
+      "id": "8bf3b4fb-e600-4f31-8afb-91fb0280e8a4",
+      "name": "Generate Invoice HTML"
+    },
+    {
+      "parameters": {
+        "html_content": "={{ $node[\"Generate Invoice HTML\"].json.html }}",
+        "viewPortWidth": 400,
+        "viewPortHeight": 600,
+        "output_format": "file",
+        "output_filename": "={{ $node[\"Generate Invoice HTML\"].json.fileName }}"
+      },
+      "type": "n8n-nodes-htmlcsstopdf.htmlcsstopdf",
+      "typeVersion": 1,
+      "position": [
+        1520,
+        -320
+      ],
+      "id": "4392b4ff-6987-495f-963f-86e4d0c78380",
+      "name": "Convert to PDF",
+      "credentials": {
+        "htmlcsstopdfApi": {
+          "id": "REDACTED_HTMLCSSTOPDF_CREDENTIAL_ID",
+          "name": "PDF Generation Creds"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://<SUPABASE_PROJECT_REF>.supabase.co/storage/v1/object/invoices/{{ $('Generate Invoice HTML').item.json.internalFileName }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/pdf"
+            },
+            {
+              "name": "x-upsert",
+              "value": "true"
+            },
+            {
+              "name": "apikey",
+              "value": "<SUPABASE_SERVICE_ROLE_KEY>"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "binaryData",
+        "inputDataFieldName": "data",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        1728,
+        -320
+      ],
+      "id": "6c51a400-a6e1-44be-8c30-9f7d34a51244",
+      "name": "Upload Invoice to Supabase",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REDACTED_SUPABASE_STORAGE_CREDENTIAL_ID",
+          "name": "Supabase Storage Auth"
+        },
+        "httpBearerAuth": {
+          "id": "REDACTED_SUPABASE_BEARER_CREDENTIAL_ID",
+          "name": "Bearer Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "amount": 2
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        2144,
+        -320
+      ],
+      "id": "65a0f4ac-0d43-4fc1-83d7-c0a5ab88a2d4",
+      "name": "Wait",
+      "webhookId": "00000000-0000-0000-0000-000000000002"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://<SUPABASE_PROJECT_REF>.supabase.co/storage/v1/object/sign/invoices/{{ $node[\"Generate Invoice HTML\"].json.internalFileName }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "expiresIn",
+              "value": "86400"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        1936,
+        -320
+      ],
+      "id": "8b1682a7-8917-4d18-af48-5e8b8d018538",
+      "name": "Generate Signed URL",
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "REDACTED_SUPABASE_BEARER_CREDENTIAL_ID",
+          "name": "Bearer Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://whatsapp.example.com/message/sendText/{{ $node[\"Webhook\"].json.body.instance }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "number",
+              "value": "=91{{ $('Identify Merchant').item.json.merchant_phone }}"
+            },
+            {
+              "name": "text",
+              "value": "=✅ *Transaction Recorded*\n\n*Customer:* {{ ($('Create New Customer').isExecuted ? $('Create New Customer').item.json.name : JSON.parse($('Check for Pending Action').item.json.bill_data).customer_name).replace(/Customer Name:|Name:/gi, '').trim() }}\n*Bill No:* #{{ $('Finalize Bill Record').isExecuted ? $('Finalize Bill Record').item.json.bill_no : $('Finalize Existing Customer Bill').item.json.bill_no }}\n*Total:* ₹{{ $('Finalize Bill Record').isExecuted ? $('Finalize Bill Record').item.json.total_amount : $('Finalize Existing Customer Bill').item.json.total_amount }}\n\nThe ledger has been updated and the customer has received their bill."
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        2528,
+        -320
+      ],
+      "id": "0e6b3576-c682-4e2f-84c8-d7f5fb098580",
+      "name": "Merchant Confirmation",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REDACTED_EVOLUTION_CREDENTIAL_ID",
+          "name": "Evolution API Key"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://whatsapp.example.com/message/sendMedia/{{ $node[\"Webhook\"].json.body.instance }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "number",
+              "value": "={{ ($('Create New Customer').isExecuted ? $('Create New Customer').item.json.phone : $('Search by phone').item.json.phone).toString().replace(/\\D/g, '').slice(-10).padStart(12, '91') }}"
+            },
+            {
+              "name": "media",
+              "value": "=https://<SUPABASE_PROJECT_REF>.supabase.co/storage/v1{{ $node[\"Generate Signed URL\"].json.signedURL }}"
+            },
+            {
+              "name": "mediatype",
+              "value": "document"
+            },
+            {
+              "name": "fileName",
+              "value": "={{ $('Generate Invoice HTML').item.json.displayFileName }}"
+            },
+            {
+              "name": "caption",
+              "value": "=Hi {{ ($('Create New Customer').isExecuted ? $('Create New Customer').item.json.name : JSON.parse($('Check for Pending Action').item.json.bill_data).customer_name).replace(/Customer Name:/gi, '').trim() }}, here is your invoice for ₹{{ $('Finalize Bill Record').isExecuted ? $('Finalize Bill Record').item.json.total_amount : $('Finalize Existing Customer Bill').item.json.total_amount }}."
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        2320,
+        -320
+      ],
+      "id": "3f65ff73-49d6-4a9c-bd06-371b39bf985d",
+      "name": "Send Invoice PDF (To Customer)",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REDACTED_EVOLUTION_CREDENTIAL_ID",
+          "name": "Evolution API Key"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Identify Merchant",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Check for Pending Action",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Download WhatsApp Image",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Download WhatsApp Audio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download WhatsApp Image": {
+      "main": [
+        [
+          {
+            "node": "Convert to File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert to File": {
+      "main": [
+        [
+          {
+            "node": "Upload to Supabase Storage",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Analyze an image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analyze an image": {
+      "main": [
+        [
+          {
+            "node": "Parse Gemini JSON (Image)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Clean Previous Pending Action",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Park New Customer Bill",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Identify Merchant": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Park New Customer Bill": {
+      "main": [
+        [
+          {
+            "node": "Request Customer Name",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check for Pending Action": {
+      "main": [
+        [
+          {
+            "node": "Decision Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "Create New Customer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create New Customer": {
+      "main": [
+        [
+          {
+            "node": "Finalize Bill Record",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Finalize Bill Record": {
+      "main": [
+        [
+          {
+            "node": "Generate Invoice HTML",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Clear Waiting Room": {
+      "main": [
+        []
+      ]
+    },
+    "Park Existing Customer Bill": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Decision Switch": {
+      "main": [
+        [
+          {
+            "node": "Parse Merchant Reply",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Parse Y/N Response",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Analyze Manual Bill Text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Y/N Response": {
+      "main": [
+        [
+          {
+            "node": "Finalize Existing Customer Bill",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "WhatsApp Cancel Confirmation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Finalize Existing Customer Bill": {
+      "main": [
+        [
+          {
+            "node": "Generate Invoice HTML",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WhatsApp Cancel Confirmation": {
+      "main": [
+        [
+          {
+            "node": "Clear Waiting Room",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Clean Previous Pending Action": {
+      "main": [
+        [
+          {
+            "node": "Park Existing Customer Bill",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Delete Instance": {
+      "main": [
+        []
+      ]
+    },
+    "Analyze Manual Bill Text": {
+      "main": [
+        [
+          {
+            "node": "Parse Gemini JSON (Manual)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Gemini JSON (Image)": {
+      "main": [
+        [
+          {
+            "node": "Search by phone",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search by phone": {
+      "main": [
+        [
+          {
+            "node": "Phone Match?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Phone Match?": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Search by Name",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search by Name": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Gemini JSON (Manual)": {
+      "main": [
+        [
+          {
+            "node": "Search by phone",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download WhatsApp Audio": {
+      "main": [
+        [
+          {
+            "node": "Convert to Audio File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert to Audio File": {
+      "main": [
+        [
+          {
+            "node": "Analyze audio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analyze audio": {
+      "main": [
+        [
+          {
+            "node": "Parse Gemini JSON (Audio)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Gemini JSON (Audio)": {
+      "main": [
+        [
+          {
+            "node": "Search by phone",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Merchant Reply": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Invoice HTML": {
+      "main": [
+        [
+          {
+            "node": "Convert to PDF",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert to PDF": {
+      "main": [
+        [
+          {
+            "node": "Upload Invoice to Supabase",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload Invoice to Supabase": {
+      "main": [
+        [
+          {
+            "node": "Generate Signed URL",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Send Invoice PDF (To Customer)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Signed URL": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merchant Confirmation": {
+      "main": [
+        [
+          {
+            "node": "Clear Waiting Room",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Invoice PDF (To Customer)": {
+      "main": [
+        [
+          {
+            "node": "Merchant Confirmation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "00000000-0000-0000-0000-000000000000",
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "instanceId": "REDACTED_INSTANCE_ID"
+  },
+  "id": "REDACTED_WORKFLOW_ID",
+  "tags": []
+}
