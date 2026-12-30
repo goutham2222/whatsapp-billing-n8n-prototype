@@ -5,7 +5,7 @@
 
 ## 1. Provision an Azure Student VM (CLI Notes)
 
-Use `Standard_B2s` (2 vCPU, 4 GB RAM) or `Standard_B1ms` (1 vCPU, 2 GB RAM) with Ubuntu 24.04 LTS. Keep **Ollama profiles disabled** on small VMs.
+Use `Standard_B2als_v2` (AMD, 2 vCPU / 4 GB RAM — often cheaper than `Standard_B2s`; check Azure for Students regional availability/pricing in your portal), `Standard_B2s`, or `Standard_B1ms` (1 vCPU, 2 GB RAM) with Ubuntu 24.04 LTS. Stop/deallocate the VM when idle to preserve credits, and keep **Ollama profiles disabled** on small VMs.
 
 ```bash
 # Variables
@@ -72,11 +72,12 @@ If you prefer not to open ports `80`/`443` on the NSG, run `cloudflared` on the 
 
 ---
 
-## 3. Supabase Setup Notes
+## 3. Supabase & n8n Backup/Import Notes
 1. Create a new Supabase project.
-2. Run the SQL DDL from [`docs/architecture.md`](file:///Users/goutham/Documents/Projects/Tech/whatsapp-billing-n8n-prototype/docs/architecture.md) in the SQL Editor to create `customers`, `bills`, and `pending_actions`.
+2. Run the SQL DDL from [`architecture.md`](architecture.md) in the SQL Editor to create `customers`, `bills`, and `pending_actions`.
 3. Create two **private** Storage buckets: `bills` and `invoices`.
-4. In n8n (`http://localhost:5678`), configure credentials for:
+4. Before importing or upgrading workflows on a live instance, back up both `N8N_ENCRYPTION_KEY` (from `infra/.env`) and a PostgreSQL dump (`pg_dump`)—without the exact encryption key, stored credentials in Postgres cannot be decrypted on restore.
+5. In `http://localhost:5678`, import `workflows/whatsapp-billing-agent.json` and re-bind credentials inside the n8n UI (in **n8n 2.0+**, workflows import unpublished by default and use `publish:workflow` rather than the legacy `active` toggle):
    - **Supabase API** (Project URL + `service_role` key)
    - **Supabase Storage Auth / Bearer Auth** (`apikey` header + `Authorization: Bearer <service_role_key>`)
    - **Evolution API Key** (`apikey` header matching `EVOLUTION_API_KEY` in `infra/.env`)
