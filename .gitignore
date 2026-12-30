@@ -1,6 +1,10 @@
-# Local governance & debug logs (stay untracked)
+# Local governance, debug logs & study docs (stay untracked)
 .cursorrules
 DEBUG_LOG.md
+CODEBASE_WALKTHROUGH.md
+SYSTEM_CONCEPTS_AND_TECH_STACK.md
+INTERVIEW_PREPARATION_GUIDE.md
+CONFIGURATION_COMMANDS_REFERENCE.md
 
 # Secrets & keys
 .env
